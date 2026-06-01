@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedScore™ Dashboard - CALEO Academy & Billimoria School</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+            min-height: 100vh;
+        }
+        .sidebar {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        .main-content {
+            background: transparent;
+        }
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+        }
+        .header-card {
+            background: linear-gradient(90deg, rgba(15, 23, 42, 0.5), rgba(30, 58, 138, 0.5));
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #2563eb, #06b6d4);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+        .btn-secondary {
+            background: rgba(71, 85, 105, 0.5);
+            color: #e5e7eb;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-secondary:hover {
+            background: rgba(71, 85, 105, 0.8);
+        }
+        .nav-btn {
+            padding: 12px 16px;
+            margin: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        .nav-btn.active {
+            background: rgba(59, 130, 246, 0.3);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.5);
+        }
+        .nav-btn:not(.active) {
+            color: #9ca3af;
+        }
+        .nav-btn:hover {
+            color: white;
+        }
+        .stat-card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s;
+        }
+        .stat-card:hover {
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+        .input-field {
+            background: rgba(55, 65, 81, 0.5);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            box-shadow: 0 0 40px rgba(59, 130, 246, 0.3);
+        }
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(55, 65, 81, 0.5);
+            border-radius: 100px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #06b6d4, #0ea5e9);
+            border-radius: 100px;
+            transition: width 0.3s;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: rgba(30, 41, 59, 0.5);
+            color: #d1d5db;
+            padding: 16px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        td {
+            padding: 16px;
+            border-bottom: 1px solid rgba(55, 65, 81, 0.5);
+            color: #e5e7eb;
+        }
+        tr:hover {
+            background: rgba(30, 41, 59, 0.5);
+        }
+        .hidden {
+            display: none !important;
+        }
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-healthy {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+        }
+        .status-warning {
+            background: rgba(234, 179, 8, 0.2);
+            color: #fbbf24;
+        }
+        .status-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+    </style>
+</head>
+<body>
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <div class="sidebar w-64 p-6 flex flex-col fixed h-screen left-0 top-0">
+            <div class="mb-8">
+                <h1 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400 mb-1">CALEO</h1>
+                <p class="text-xs text-gray-500">& Billimoria School</p>
+            </div>
+
+            <nav class="flex-1 space-y-2">
+                <button class="nav-btn active w-full text-left" onclick="switchTab('overview')">📊 Overview</button>
+                <button class="nav-btn w-full text-left" onclick="switchTab('students')">👥 Students</button>
+                <button class="nav-btn w-full text-left" onclick="switchTab('medscore')">💓 MedScore™</button>
+                <button class="nav-btn w-full text-left" onclick="switchTab('attendance')">📅 Attendance</button>
+                <button class="nav-btn w-full text-left" onclick="switchTab('performance')">📈 Performance</button>
+            </nav>
+
+            <button class="btn-secondary w-full">🚪 Logout</button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content flex-1 ml-64 p-8">
+            <!-- Header -->
+            <div class="header-card p-6 rounded-xl mb-8">
+                <h1 class="text-4xl font-bold text-white mb-2">MedScore™ Dashboard</h1>
+                <p class="text-gray-400">CALEO Academy & Billimoria School</p>
+            </div>
+
+            <!-- Overview Tab -->
+            <div id="overview-tab" class="tab-content">
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="stat-card">
+                        <div class="text-3xl mb-2">👥</div>
+                        <p class="text-gray-400 text-sm mb-2">Total Students</p>
+                        <p class="text-3xl font-bold text-white">5</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="text-3xl mb-2">❤️</div>
+                        <p class="text-gray-400 text-sm mb-2">Healthy</p>
+                        <p class="text-3xl font-bold text-green-400">4</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="text-3xl mb-2">⚠️</div>
+                        <p class="text-gray-400 text-sm mb-2">Needs Attention</p>
+                        <p class="text-3xl font-bold text-yellow-400">1</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="text-3xl mb-2">📊</div>
+                        <p class="text-gray-400 text-sm mb-2">Avg Attendance</p>
+                        <p class="text-3xl font-bold text-blue-400">88%</p>
+                    </div>
+                </div>
+
+                <!-- Recent Health Checks -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="card p-6 rounded-xl">
+                        <h3 class="text-xl font-bold text-white mb-4">Recent Health Checks</h3>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-slate-700/30 rounded-lg flex justify-between">
+                                <div>
+                                    <p class="text-white font-medium">Arjun Sharma</p>
+                                    <p class="text-gray-500 text-sm">10-A</p>
+                                </div>
+                                <span class="text-lime-400 font-bold">78</span>
+                            </div>
+                            <div class="p-3 bg-slate-700/30 rounded-lg flex justify-between">
+                                <div>
+                                    <p class="text-white font-medium">Priya Patel</p>
+                                    <p class="text-gray-500 text-sm">10-B</p>
+                                </div>
+                                <span class="text-green-400 font-bold">85</span>
+                            </div>
+                            <div class="p-3 bg-slate-700/30 rounded-lg flex justify-between">
+                                <div>
+                                    <p class="text-white font-medium">Rohan Desai</p>
+                                    <p class="text-gray-500 text-sm">10-A</p>
+                                </div>
+                                <span class="text-yellow-400 font-bold">62</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card p-6 rounded-xl bg-blue-500/10 border-blue-400/30">
+                        <h3 class="text-xl font-bold text-white mb-4">System Status</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-400">✓</span>
+                                <div>
+                                    <p class="text-white text-sm">Health Database</p>
+                                    <p class="text-gray-500 text-xs">All records synced</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-green-400">✓</span>
+                                <div>
+                                    <p class="text-white text-sm">Attendance System</p>
+                                    <p class="text-gray-500 text-xs">Updated today</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-blue-400">🕐</span>
+                                <div>
+                                    <p class="text-white text-sm">Last Backup</p>
+                                    <p class="text-gray-500 text-xs">2 hours ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students Tab -->
+            <div id="students-tab" class="tab-content hidden">
+                <h2 class="text-2xl font-bold text-white mb-6">Student Directory</h2>
+                <div class="card p-6 rounded-xl overflow-x-auto">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Roll No.</th>
+                                <th>Class</th>
+                                <th>Attendance</th>
+                                <th>Performance</th>
+                                <th>MedScore</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-white font-medium">Arjun Sharma</td>
+                                <td>A001</td>
+                                <td>10-A</td>
+                                <td><span class="text-green-400 font-bold">94%</span></td>
+                                <td><span class="text-green-400 font-bold">85%</span></td>
+                                <td><span class="text-lime-400 font-bold">78</span></td>
+                                <td><span class="status-badge status-healthy">Healthy</span></td>
+                                <td><button class="btn-secondary" onclick="viewStudent('Arjun Sharma', 'A001', '10-A', 94, 85, 78, 'Healthy', '2024-11-15')">View</button></td>
+                            </tr>
+                            <tr>
+                                <td class="text-white font-medium">Priya Patel</td>
+                                <td>A002</td>
+                                <td>10-B</td>
+                                <td><span class="text-green-400 font-bold">88%</span></td>
+                                <td><span class="text-green-400 font-bold">92%</span></td>
+                                <td><span class="text-green-400 font-bold">85</span></td>
+                                <td><span class="status-badge status-healthy">Healthy</span></td>
+                                <td><button class="btn-secondary" onclick="viewStudent('Priya Patel', 'A002', '10-B', 88, 92, 85, 'Healthy', '2024-11-18')">View</button></td>
+                            </tr>
+                            <tr>
+                                <td class="text-white font-medium">Rohan Desai</td>
+                                <td>A003</td>
+                                <td>10-A</td>
+                                <td><span class="text-yellow-400 font-bold">76%</span></td>
+                                <td><span class="text-yellow-400 font-bold">72%</span></td>
+                                <td><span class="text-yellow-400 font-bold">62</span></td>
+                                <td><span class="status-badge status-warning">Monitor</span></td>
+                                <td><button class="btn-secondary" onclick="viewStudent('Rohan Desai', 'A003', '10-A', 76, 72, 62, 'Monitor', '2024-10-20')">View</button></td>
+                            </tr>
+                            <tr>
+                                <td class="text-white font-medium">Neha Gupta</td>
+                                <td>A004</td>
+                                <td>10-C</td>
+                                <td><span class="text-green-400 font-bold">91%</span></td>
+                                <td><span class="text-green-400 font-bold">88%</span></td>
+                                <td><span class="text-lime-400 font-bold">80</span></td>
+                                <td><span class="status-badge status-healthy">Healthy</span></td>
+                                <td><button class="btn-secondary" onclick="viewStudent('Neha Gupta', 'A004', '10-C', 91, 88, 80, 'Healthy', '2024-11-10')">View</button></td>
+                            </tr>
+                            <tr>
+                                <td class="text-white font-medium">Vikram Singh</td>
+                                <td>A005</td>
+                                <td>10-B</td>
+                                <td><span class="text-yellow-400 font-bold">82%</span></td>
+                                <td><span class="text-yellow-400 font-bold">79%</span></td>
+                                <td><span class="text-yellow-400 font-bold">71</span></td>
+                                <td><span class="status-badge status-warning">Monitor</span></td>
+                                <td><button class="btn-secondary" onclick="viewStudent('Vikram Singh', 'A005', '10-B', 82, 79, 71, 'Monitor', '2024-11-05')">View</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- MedScore Tab -->
+            <div id="medscore-tab" class="tab-content hidden">
+                <h2 class="text-2xl font-bold text-white mb-6">MedScore™ Assessment</h2>
+                <div class="card p-8 rounded-xl max-w-3xl">
+                    <form onsubmit="calculateMedScore(event)">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Age (years)</label>
+                                <input type="number" id="age" class="input-field" placeholder="15" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Height (cm)</label>
+                                <input type="number" id="height" class="input-field" placeholder="170" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Weight (kg)</label>
+                                <input type="number" id="weight" class="input-field" placeholder="65" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Blood Pressure (systolic/diastolic)</label>
+                                <input type="text" id="bloodPressure" class="input-field" placeholder="120/80" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Resting Heart Rate (bpm)</label>
+                                <input type="number" id="heartRate" class="input-field" placeholder="70" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Cholesterol (mg/dL)</label>
+                                <input type="number" id="cholesterol" class="input-field" placeholder="190" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-300 text-sm font-medium mb-2">Fasting Glucose (mg/dL)</label>
+                                <input type="number" id="glucose" class="input-field" placeholder="95" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary w-full py-3 text-lg">Calculate MedScore</button>
+                    </form>
+
+                    <div id="medscore-result" class="hidden mt-12 pt-8 border-t border-slate-700">
+                        <h3 class="text-2xl font-bold text-white mb-8">Assessment Results</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="flex items-center justify-center">
+                                <div id="score-circle" class="score-circle bg-gradient-to-br from-green-600 to-green-500">
+                                    <span id="score-value" class="text-5xl font-bold text-white">85</span>
+                                    <span class="text-gray-400 text-sm">/100</span>
+                                </div>
+                            </div>
+                            <div class="space-y-6">
+                                <div>
+                                    <p class="text-gray-400 text-sm mb-2">Health Status</p>
+                                    <p id="risk-level" class="text-3xl font-bold text-green-400">Excellent</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-400 text-sm mb-2">BMI</p>
+                                    <p id="bmi-value" class="text-2xl font-bold text-white">22.5</p>
+                                </div>
+                                <div class="pt-4 border-t border-slate-700">
+                                    <h4 class="text-white font-semibold mb-3">Health Factors</h4>
+                                    <div id="factors-list" class="space-y-2">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Tab -->
+            <div id="attendance-tab" class="tab-content hidden">
+                <h2 class="text-2xl font-bold text-white mb-6">Attendance Overview</h2>
+                <div class="space-y-4">
+                    <div class="card p-6 rounded-xl">
+                        <div class="flex justify-between mb-4">
+                            <div>
+                                <h3 class="text-white font-semibold">Arjun Sharma</h3>
+                                <p class="text-gray-500 text-sm">A001 • 10-A</p>
+                            </div>
+                            <span class="text-lg font-bold text-green-400">94%</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 94%; background: linear-gradient(90deg, #22c55e, #16a34a);"></div></div>
+                    </div>
+                    <div class="card p-6 rounded-xl">
+                        <div class="flex justify-between mb-4">
+                            <div>
+                                <h3 class="text-white font-semibold">Priya Patel</h3>
+                                <p class="text-gray-500 text-sm">A002 • 10-B</p>
+                            </div>
+                            <span class="text-lg font-bold text-green-400">88%</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 88%; background: linear-gradient(90deg, #22c55e, #16a34a);"></div></div>
+                    </div>
+                    <div class="card p-6 rounded-xl">
+                        <div class="flex justify-between mb-4">
+                            <div>
+                                <h3 class="text-white font-semibold">Rohan Desai</h3>
+                                <p class="text-gray-500 text-sm">A003 • 10-A</p>
+                            </div>
+                            <span class="text-lg font-bold text-yellow-400">76%</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 76%; background: linear-gradient(90deg, #eab308, #ca8a04);"></div></div>
+                    </div>
+                    <div class="card p-6 rounded-xl">
+                        <div class="flex justify-between mb-4">
+                            <div>
+                                <h3 class="text-white font-semibold">Neha Gupta</h3>
+                                <p class="text-gray-500 text-sm">A004 • 10-C</p>
+                            </div>
+                            <span class="text-lg font-bold text-green-400">91%</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 91%; background: linear-gradient(90deg, #22c55e, #16a34a);"></div></div>
+                    </div>
+                    <div class="card p-6 rounded-xl">
+                        <div class="flex justify-between mb-4">
+                            <div>
+                                <h3 class="text-white font-semibold">Vikram Singh</h3>
+                                <p class="text-gray-500 text-sm">A005 • 10-B</p>
+                            </div>
+                            <span class="text-lg font-bold text-yellow-400">82%</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 82%; background: linear-gradient(90deg, #eab308, #ca8a04);"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Tab -->
+            <div id="performance-tab" class="tab-content hidden">
+                <h2 class="text-2xl font-bold text-white mb-6">Academic Performance</h2>
+                <div class="space-y-4">
+                    <div class="card p-6 rounded-xl">
+                        <div class="flex justify-between mb-4">
+                            <div>
+                                <h3 class="text-white font-semibold">Arjun Sharma</h3>
+                                <p class="text-gray-500 text-sm">A001 • 10-A</p>
+                            </div>
+                            <span class="text-lg font-bold text-green-400">85%</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 85%; background: linear-gradient(90deg, #3b82f6, #0ea5e9);"></div></div>
+                    </div>
+                    <div class="card p-6 rounded-xl">
+                        <div class="flex justify-between mb-4">
+                            <div>
+                                <h3 class="text-white font-semibold">Priya Patel</h3>
+                                <p class="text-gray-500 text-sm">A002 • 10-B</p>
+                            </div>
+                            <span class="text-lg font-bold text-green-400">92%</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 92%; background: linear-gradient(90deg, #3b82f6, #0ea5e9);"></div></div>
+                    </div>
+                    <div class="card p-6 rounded-xl">
+                        <div class="flex justify-between mb-4">
+                            <div>
+                                <h3 class="text-white font-semibold">Rohan Desai</h3>
+                                <p class="text-gray-500 text-sm">A003 • 10-A</p>
+                            </div>
+                            <span class="text-lg font-bold text-yellow-400">72%</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 72%; background: linear-gradient(90deg, #eab308, #ca8a04);"></div></div>
+                    </div>
+                    <div class="card p-6 rounded-xl">
+                        <div class="flex justify-between mb-4">
+                            <div>
+                                <h3 class="text-white font-semibold">Neha Gupta</h3>
+                                <p class="text-gray-500 text-sm">A004 • 10-C</p>
+                            </div>
+                            <span class="text-lg font-bold text-green-400">88%</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 88%; background: linear-gradient(90deg, #3b82f6, #0ea5e9);"></div></div>
+                    </div>
+                    <div class="card p-6 rounded-xl">
+                        <div class="flex justify-between mb-4">
+                            <div>
+                                <h3 class="text-white font-semibold">Vikram Singh</h3>
+                                <p class="text-gray-500 text-sm">A005 • 10-B</p>
+                            </div>
+                            <span class="text-lg font-bold text-yellow-400">79%</span>
+                        </div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 79%; background: linear-gradient(90deg, #3b82f6, #0ea5e9);"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.add('hidden'));
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            
+            // Update nav buttons
+            const navBtns = document.querySelectorAll('.nav-btn');
+            navBtns.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function viewStudent(name, roll, cls, attendance, performance, medScore, status, lastCheckup) {
+            alert(`
+Student: ${name}
+Roll No: ${roll}
+Class: ${cls}
+Attendance: ${attendance}%
+Performance: ${performance}%
+MedScore: ${medScore}
+Status: ${status}
+Last Checkup: ${lastCheckup}
+
+(This is a preview. Full details page coming soon!)
+            `);
+        }
+
+        function calculateMedScore(event) {
+            event.preventDefault();
+            
+            const age = parseInt(document.getElementById('age').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+            const bloodPressure = document.getElementById('bloodPressure').value;
+            const heartRate = parseInt(document.getElementById('heartRate').value);
+            const cholesterol = parseInt(document.getElementById('cholesterol').value);
+            const glucose = parseInt(document.getElementById('glucose').value);
+            
+            const systolic = parseInt(bloodPressure.split('/')[0]);
+            const bmi = weight / ((height / 100) ** 2);
+            
+            let score = 100;
+            let factors = [];
+            
+            // Age factor
+            if (age >= 40 && age < 60) score -= 10;
+            else if (age >= 60) score -= 20;
+            
+            // BMI factor
+            if (bmi < 18.5) {
+                score -= 5;
+                factors.push('⚠️ Underweight');
+            } else if (bmi >= 25 && bmi < 30) {
+                score -= 10;
+                factors.push('⚠️ Overweight');
+            } else if (bmi >= 30) {
+                score -= 20;
+                factors.push('⚠️ Obese');
+            } else {
+                factors.push('✓ Normal weight');
+            }
+            
+            // Blood Pressure factor
+            if (systolic < 120) {
+                factors.push('✓ Optimal BP');
+            } else if (systolic < 130) {
+                score -= 5;
+                factors.push('⚠️ Elevated BP');
+            } else if (systolic < 140) {
+                score -= 10;
+                factors.push('⚠️ Stage 1 HTN');
+            } else {
+                score -= 20;
+                factors.push('🔴 Stage 2 HTN');
+            }
+            
+            // Heart Rate factor
+            if (heartRate >= 60 && heartRate <= 100) {
+                factors.push('✓ Normal HR');
+            } else {
+                score -= 5;
+                factors.push('⚠️ Abnormal HR');
+            }
+            
+            // Cholesterol factor
+            if (cholesterol < 200) {
+                factors.push('✓ Desirable cholesterol');
+            } else if (cholesterol < 240) {
+                score -= 10;
+                factors.push('⚠️ Borderline cholesterol');
+            } else {
+                score -= 15;
+                factors.push('⚠️ High cholesterol');
+            }
+            
+            // Glucose factor
+            if (glucose < 100) {
+                factors.push('✓ Normal glucose');
+            } else if (glucose < 126) {
+                score -= 10;
+                factors.push('⚠️ Impaired glucose');
+            } else {
+                score -= 20;
+                factors.push('⚠️ Elevated glucose');
+            }
+            
+            const finalScore = Math.max(0, Math.min(100, score));
+            let riskLevel = 'Excellent';
+            let colors = 'from-green-600 to-green-500';
+            
+            if (finalScore < 30) {
+                riskLevel = 'Critical';
+                colors = 'from-red-600 to-red-500';
+            } else if (finalScore < 50) {
+                riskLevel = 'High Risk';
+                colors = 'from-orange-600 to-orange-500';
+            } else if (finalScore < 70) {
+                riskLevel = 'Moderate Risk';
+                colors = 'from-yellow-600 to-yellow-500';
+            } else if (finalScore < 85) {
+                riskLevel = 'Low Risk';
+                colors = 'from-lime-600 to-lime-500';
+            }
+            
+            // Display results
+            document.getElementById('medscore-result').classList.remove('hidden');
+            document.getElementById('score-value').textContent = finalScore.toFixed(0);
+            document.getElementById('risk-level').textContent = riskLevel;
+            document.getElementById('bmi-value').textContent = bmi.toFixed(1);
+            document.getElementById('score-circle').className = `score-circle bg-gradient-to-br ${colors}`;
+            
+            // Set risk level color
+            const riskElement = document.getElementById('risk-level');
+            if (riskLevel === 'Excellent') riskElement.className = 'text-3xl font-bold text-green-400';
+            else if (riskLevel === 'Low Risk') riskElement.className = 'text-3xl font-bold text-lime-400';
+            else if (riskLevel === 'Moderate Risk') riskElement.className = 'text-3xl font-bold text-yellow-400';
+            else if (riskLevel === 'High Risk') riskElement.className = 'text-3xl font-bold text-orange-400';
+            else riskElement.className = 'text-3xl font-bold text-red-400';
+            
+            // Display factors
+            const factorsList = document.getElementById('factors-list');
+            factorsList.innerHTML = factors.map(factor => `<p class="text-gray-300 text-sm">${factor}</p>`).join('');
+        }
+    </script>
+</body>
+</html>
